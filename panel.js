@@ -1,4 +1,6 @@
 /* eslint-disable */
+import { t, localize } from './i18n.js';
+
 const $ = id => document.getElementById(id);
 let mode = 'device',
   zoom = 0,
@@ -12,9 +14,9 @@ function appearance() {
   $('appearance').hidden = mode !== 'device';
   $('hint').textContent =
     mode === 'device'
-      ? 'DPR 仅作记录，实际值跟随浏览器。'
-      : '请在 DevTools 中设置视口尺寸。';
-  $('scaleLabel').textContent = zoom ? Math.round(zoom * 100) + '%' : '自适应';
+      ? t('dprHint')
+      : t('apiHint');
+  $('scaleLabel').textContent = zoom ? Math.round(zoom * 100) + '%' : t('fit');
 }
 
 function menu(open) {
@@ -24,7 +26,7 @@ function menu(open) {
 
 $('more').onclick = () => menu($('menu').hidden);
 document.addEventListener('click', event => {
-  if (!event.target.closest('#more')) menu(false);
+  if (!event.target.closest('#more, #languageRow')) menu(false);
 });
 document.addEventListener('keydown', event => {
   if (event.key !== 'Escape') return;
@@ -71,14 +73,9 @@ for (const id of ['device', 'api']) {
   };
 }
 $('shell').onchange = () => change(false, true);
-const states = {
-  closed: '折叠',
-  open: '展开',
-  halfOpen: '半折叠',
-  unsupported: '普通手机',
-};
+const states = ['closed', 'open', 'halfOpen', 'unsupported'];
 const angles = [0, 90, 180, 270];
-const sides = { top: '上', right: '右', bottom: '下', left: '左' };
+const sides = { top: 'shortTop', right: 'shortRight', bottom: 'shortBottom', left: 'shortLeft' };
 let device,
   profile,
   tab,
@@ -122,7 +119,7 @@ const captured = [
 
 function buildProfiles(specs) {
   const profiles = [];
-  for (const foldState of Object.keys(states)) {
+  for (const foldState of states) {
     const [w, h, devicePixelRatio] = specs[foldState];
     for (const rotation of angles) {
       const landscape = rotation % 180 !== 0;
@@ -238,7 +235,7 @@ function validate(input) {
     if (!p || seen.has(id)) return false;
     seen.add(id);
     return (
-      Object.keys(states).includes(p.foldState) &&
+      states.includes(p.foldState) &&
       angles.includes(p.rotation) &&
       positive(p.viewport?.width) &&
       positive(p.viewport.height) &&
@@ -306,7 +303,7 @@ function byAngle(angle, state = profile.foldState) {
 }
 
 function render() {
-  $('name').textContent = device.name;
+  $('name').textContent = device.name === 'Duo 内置参数' ? t('builtIn') : device.name;
   const { width, height } = profile.viewport;
   const factor = Math.min(172 / width, 133 / height);
   $('phone').style.width = width * factor + 'px';
@@ -315,19 +312,19 @@ function render() {
   $('phone').classList.toggle('wide', width > height);
   $('size').textContent = width + ' × ' + height;
   $('orientation').textContent =
-    '·  ' + profile.rotation + '°  ·  ' + (width > height ? '横屏' : '竖屏');
+    '·  ' + profile.rotation + '°  ·  ' + (width > height ? t('landscape') : t('portrait'));
   $('safeValue').textContent =
     Object.keys(sides)
       .filter(k => profile.safeAreaInsets[k])
-      .map(k => sides[k] + ' ' + profile.safeAreaInsets[k])
-      .join(' · ') || '无';
-  $('count').textContent = profile.blockedAreas.length + ' 处';
+      .map(k => t(sides[k]) + ' ' + profile.safeAreaInsets[k])
+      .join(' · ') || t('none');
+  $('count').textContent = String(profile.blockedAreas.length);
   $('states').replaceChildren();
-  for (const [state, label] of Object.entries(states)) {
+  for (const state of states) {
     const target =
       byAngle(profile.rotation, state) ||
       device.profiles.find(p => p.foldState === state);
-    const el = button($('states'), label, () => choose(target));
+    const el = button($('states'), t(state), () => choose(target));
     el.disabled = !target;
     el.setAttribute('aria-pressed', state === profile.foldState);
   }
@@ -369,7 +366,7 @@ function preview() {
     $('regions').append(el);
   }
   const { top, right, bottom, left } = draft.safeAreaInsets;
-  $('safeNote').textContent = '底部保留安全区参数，仅显示手势条，不拦截触摸。';
+  $('safeNote').textContent = t('safeNote');
   for (const [index, id] of [
     'top',
     'rightInset',
@@ -405,28 +402,28 @@ function renderDetail() {
     fields(
       $('viewport'),
       draft.viewport,
-      { width: '宽度', height: '高度', devicePixelRatio: 'DPR' },
+      { width: t('width'), height: t('height'), devicePixelRatio: 'DPR' },
       ['width', 'height', 'devicePixelRatio'],
     );
   } else if (page === 'safe') {
     fields($('insets'), draft.safeAreaInsets, {
-      top: '顶部',
-      right: '右侧',
-      bottom: '底部',
-      left: '左侧',
+      top: t('top'),
+      right: t('right'),
+      bottom: t('bottom'),
+      left: t('left'),
     });
   } else if (page === 'zoom') {
     $('scales').replaceChildren();
     for (const value of [0, 0.5, 0.75, 1, 1.25]) {
-      const el = button($('scales'), value ? value * 100 + '%' : '自适应', () =>
+      const el = button($('scales'), value ? value * 100 + '%' : t('fit'), () =>
         adjust(value),
       );
       el.className = 'row';
       el.setAttribute('aria-pressed', value === draftZoom);
     }
     $('fit').textContent = draftZoom
-      ? Math.round(draftZoom * 100) + '% · 重置'
-      : '自适应';
+      ? Math.round(draftZoom * 100) + '% · ' + t('resetZoom')
+      : t('fit');
   } else {
     $('fold').disabled = draft.foldState !== 'halfOpen';
     $('blocks').replaceChildren();
@@ -436,8 +433,8 @@ function renderDetail() {
       const head = document.createElement('div');
       head.className = 'row';
       head.textContent =
-        (area.type === 'fold' ? '折叠区' : '系统遮挡') + ' · ' + (index + 1);
-      button(head, '删除', () => {
+        (area.type === 'fold' ? t('hinge') : t('systemArea')) + ' · ' + (index + 1);
+      button(head, t('remove'), () => {
         draft.blockedAreas.splice(index, 1);
         renderDetail();
       }).className = 'danger';
@@ -445,7 +442,7 @@ function renderDetail() {
       fields(
         inputs,
         area,
-        { x: '横坐标', y: '纵坐标', width: '宽度', height: '高度' },
+        { x: t('x'), y: t('y'), width: t('width'), height: t('height') },
         ['width', 'height'],
       );
       box.append(head, inputs);
@@ -460,12 +457,7 @@ for (const entry of document.querySelectorAll('[data-page]')) {
     draft = structuredClone(profile);
     draftZoom = zoom;
     originalFlags = { safe: $('safe').checked, areas: $('areas').checked };
-    $('title').textContent = {
-      screen: '视口设置',
-      zoom: '显示比例',
-      safe: '安全区',
-      areas: '遮挡区域',
-    }[page];
+    $('title').textContent = t(page);
     $('home').hidden = true;
     $('editor').hidden = false;
     for (const id of ['screen', 'zoom', 'safe', 'areas'])
@@ -550,6 +542,8 @@ function config() {
   return {
     data: { foldState, rotation, safeAreaInsets, blockedAreas },
     viewport: profile.viewport,
+    previewTitle: t('previewTitle'),
+    frameTitle: t('frameTitle'),
     mode,
     zoom,
     shell: $('shell').checked,
@@ -589,23 +583,23 @@ function display(result) {
       setTimeout(() => {
         if (stamp === revision) refresh();
       }, 800);
-      return message('正在重新加载页面…');
+      return message(t('reloading'));
     }
-    return message('正在载入业务页面…');
+    return message(t('loading'));
   }
   scale = result?.scale || 1;
   $('metrics').textContent = result
-    ? `实际 ${result.width} × ${result.height} · DPR ${result.dpr}`
+    ? `${t('actual')} ${result.width} × ${result.height} · DPR ${result.dpr}`
     : '';
-  if (!enabled) message('模拟已关闭');
+  if (!enabled) message(t('disabled'));
   else if (result.connected)
     message(
-      mode === 'device' ? '已连接 Native · 设备模拟' : '已连接 Native · 仅模拟接口',
+      mode === 'device' ? t('connectedDevice') : t('connectedApi'),
       true,
     );
   else if (mode === 'device')
-    message('设备模拟中（未检测到 Mock Native，仅视口与遮挡生效）', true);
-  else message('已启用（未检测到 Mock 模式的 window.native）');
+    message(t('noNative'), true);
+  else message(t('noMock'));
 }
 
 async function change(force = false, visual = false) {
@@ -621,7 +615,7 @@ async function change(force = false, visual = false) {
     );
     if (stamp === revision) display(result);
   } catch {
-    message('更新失败，请重新点击插件图标。');
+    message(t('updateError'));
   }
 }
 
@@ -638,7 +632,7 @@ async function refresh() {
   origin = /^https?:/.test(tab?.url) ? new URL(tab.url).origin : '';
   $('site').textContent = origin
     ? new URL(origin).host
-    : '请在目标网页点击插件图标授权';
+    : t('authorize');
   $('toggle').disabled = !origin;
   display(null);
   const stored = await chrome.storage.local.get('device');
@@ -679,7 +673,7 @@ async function refresh() {
     i < 30;
     i++
   ) {
-    if (!i) message('正在等待业务页面加载…');
+    if (!i) message(t('waiting'));
     await new Promise(resolve => setTimeout(resolve, 250));
     if (stamp !== revision) return;
     result = await execute(tab).catch(() => null);
@@ -710,13 +704,13 @@ async function refresh() {
   }
   display(result);
   if (result.blocked)
-    message('设备页面尚未加载或禁止嵌入。若持续空白，请切换到仅模拟接口。');
+    message(t('blocked'));
 }
 
 $('reload').onclick = async () => {
   const stamp = ++revision;
   $('reload').disabled = true;
-  message('正在重新加载页面…');
+  message(t('reloading'));
   try {
     if (mode === 'device') {
       await syncFrameRule(tab.id, true);
@@ -732,7 +726,7 @@ $('reload').onclick = async () => {
         },
         args: [origin],
       });
-      if (!response.result) throw new Error('无法访问业务页面');
+      if (!response.result) throw new Error(t('accessError'));
     } else {
       await chrome.tabs.reload(tab.id);
     }
@@ -740,7 +734,7 @@ $('reload').onclick = async () => {
   } catch {
     if (stamp !== revision) return;
     $('reload').disabled = false;
-    message('刷新失败，请检查业务页面和站点权限。');
+    message(t('reloadError'));
   }
 };
 
@@ -753,7 +747,7 @@ $('toggle').onclick = async () => {
       const result = await execute(target, null);
       if (stamp === revision) {
         display(result);
-        message('已关闭，刷新页面可清除业务缓存中的模拟值。');
+        message(t('stopped'));
       }
       return;
     }
@@ -761,7 +755,7 @@ $('toggle').onclick = async () => {
     const url = new URL(target.url);
     const match = url.protocol + '//' + url.hostname + '/*';
     if (!(await chrome.permissions.request({ origins: [match] })))
-      return message('未获得站点权限');
+      return message(t('denied'));
     const scripts = await chrome.scripting.getRegisteredContentScripts();
     const existing = scripts.find(s => s.matches.includes(match));
     if (existing && !existing.allFrames) {
@@ -790,7 +784,7 @@ $('toggle').onclick = async () => {
     const result = await execute(target, config(), true);
     if (stamp === revision) display(result);
   } catch (error) {
-    message('操作失败，请检查站点权限。' + error.message);
+    message(t('failed') + ' ' + error.message);
   }
 };
 
@@ -816,10 +810,30 @@ $('file').onchange = async e => {
     device = input;
     choose(device.profiles[0]);
   } catch {
-    message('配置无效，请参考导出的 JSON，检查尺寸、状态及重复项。');
+    message(t('invalid'));
   }
   e.target.value = '';
 };
+const language = $('language');
+language.value = localStorage.getItem('language') || 'auto';
+if (!language.value) language.value = 'auto';
+localize(language.value);
+language.onchange = () => {
+  localStorage.setItem('language', language.value);
+  localize(language.value);
+  if (!origin) $('site').textContent = t('authorize');
+  if (!device) return;
+  appearance();
+  render();
+  if (!enabled) return display(null);
+  const stamp = revision;
+  execute(tab, config()).then(result => {
+    if (stamp === revision) display(result);
+  }).catch(() => {
+    if (stamp === revision) message(t('updateError'));
+  });
+};
+
 chrome.runtime.onMessage.addListener(msg => {
   if (msg === 'refresh') refresh();
 });

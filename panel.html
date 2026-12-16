@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
-  <meta charset="utf-8" /><title>Duo 调试器</title
+  <meta charset="utf-8" /><title data-i18n="panelTitle"></title
   ><link rel="stylesheet" href="panel.css" />
   <main>
     <section id="home">
@@ -9,29 +9,37 @@
           <h1>iPhone Duo</h1>
           <small id="site"></small>
         </div>
-        <button id="reload" class="round" title="刷新页面" aria-label="刷新页面" disabled>
+        <button id="reload" class="round" data-tooltip="reload" disabled>
           <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" stroke-width="1.7">
             <path d="M20 10a8 8 0 1 0 0 5M20 4v6h-6" />
           </svg>
         </button>
-        <button id="more" class="round" title="更多" aria-label="更多" aria-expanded="false">
+        <button id="more" class="round" data-tooltip="more" aria-expanded="false">
           <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" stroke-width="3.5">
             <path d="M5 12h.1m6.9 0h.1m6.9 0h.1" />
           </svg>
         </button>
       </header>
       <div id="menu" hidden>
+        <label class="row" id="languageRow">
+          <span data-i18n="language"></span>
+          <select id="language">
+            <option value="auto" data-i18n="follow"></option>
+            <option value="zh_CN" lang="zh-CN">简体中文</option>
+            <option value="en" lang="en">English</option>
+          </select>
+        </label>
         <small id="name"></small>
-        <button class="row" id="device">设备模拟</button>
-        <button class="row" id="api">仅模拟接口</button>
-        <small>切换模式会重新加载页面</small>
-        <button class="row" id="load">导入配置</button><button class="row" id="save">导出配置</button>
-        <button class="row" id="reset">恢复预设</button>
-        <button class="row danger" id="stop">关闭模拟</button>
+        <button class="row" id="device"><span data-i18n="device"></span></button>
+        <button class="row" id="api"><span data-i18n="api"></span></button>
+        <small><span data-i18n="modeHint"></span></small>
+        <button class="row" id="load"><span data-i18n="load"></span></button><button class="row" id="save"><span data-i18n="save"></span></button>
+        <button class="row" id="reset"><span data-i18n="reset"></span></button>
+        <button class="row danger" id="stop"><span data-i18n="stop"></span></button>
       </div>
       <input id="file" type="file" accept=".json" hidden />
       <div class="hero">
-        <button id="left" class="round" title="向左旋转" aria-label="向左旋转">
+        <button id="left" class="round" data-tooltip="rotateLeft">
           <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" stroke-width="1.7">
             <path d="M8 3 4 7l4 4M4 7h9a7 7 0 1 1-6 11" />
           </svg>
@@ -57,7 +65,7 @@
           </svg>
           <div class="camera"></div>
         </div>
-        <button id="right" class="round" title="向右旋转" aria-label="向右旋转">
+        <button id="right" class="round" data-tooltip="rotateRight">
           <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" stroke-width="1.7">
             <path d="m16 3 4 4-4 4m4-4h-9a7 7 0 1 0 6 11" />
           </svg>
@@ -65,24 +73,24 @@
       </div>
       <div class="meta"><b id="size"></b><span id="orientation"></span></div>
       <div class="seg" id="states"></div>
-      <div class="seg" id="angles" role="group" aria-label="屏幕方向"></div>
-      <button id="toggle" class="primary" disabled>启用模拟</button>
+      <div class="seg" id="angles" role="group" data-label="orientation"></div>
+      <button id="toggle" class="primary" disabled><span data-i18n="toggle"></span></button>
       <div class="group">
         <button class="row link" data-page="screen">
           <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" stroke-width="1.7">
             <path d="M4 4h16q2 0 2 2v12q0 2-2 2H4q-2 0-2-2V6q0-2 2-2M9 17h6" /></svg
-          >视口设置<span class="val">尺寸与 DPR</span>
+          ><span data-i18n="screen"></span><span class="val"><span data-i18n="sizeDpr"></span></span>
         </button>
         <div id="appearance">
           <button class="row link" data-page="zoom">
             <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" stroke-width="1.7">
               <path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6M4 4l6 6m10 10-6-6" /></svg
-            >显示比例<span class="val" id="scaleLabel"></span>
+            ><span data-i18n="zoom"></span><span class="val" id="scaleLabel"></span>
           </button>
           <label class="row"
             ><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" stroke-width="1.7">
               <path d="M8 2h8q3 0 3 3v14q0 3-3 3H8q-3 0-3-3V5q0-3 3-3M10 5h4" /></svg
-            >设备外框<input type="checkbox" checked id="shell"
+            ><span data-i18n="shell"></span><input type="checkbox" checked id="shell"
           /></label>
         </div>
       </div>
@@ -90,25 +98,25 @@
         <button class="row link" data-page="safe">
           <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" stroke-width="1.7">
             <path d="M8 3H5Q3 3 3 5v3m13-5h3q2 0 2 2v3M3 16v3q0 2 2 2h3m8 0h3q2 0 2-2v-3M7 7h10v10H7Z" /></svg
-          >安全区<span class="val" id="safeValue"></span></button
+          ><span data-i18n="safe"></span><span class="val" id="safeValue"></span></button
         ><button class="row link" data-page="areas">
           <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" stroke-width="1.7">
             <path d="M5 4h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V6q0-2 2-2M9 4v2q0 2 2 2h2q2 0 2-2V4" /></svg
-          >遮挡区域<span class="val" id="count"></span>
+          ><span data-i18n="areas"></span><span class="val" id="count"></span>
         </button>
       </div>
       <div class="group">
         <label class="row"
           ><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" stroke-width="1.7">
             <path d="M5 8a8 8 0 0 1 14-1l2 3m0-6v6h-6M19 16a8 8 0 0 1-14 1l-2-3m0 6v-6h6" /></svg
-          >自动推送<input type="checkbox" id="auto" checked
+          ><span data-i18n="auto"></span><input type="checkbox" id="auto" checked
         /></label>
       </div>
-      <footer><span id="status" role="status"></span><button id="push" class="blue">立即推送</button></footer>
+      <footer><span id="status" role="status"></span><button id="push" class="blue"><span data-i18n="push"></span></button></footer>
     </section>
     <form id="editor" hidden>
       <nav>
-        <button type="button" id="cancel">取消</button><b id="title"></b><button type="submit">完成</button>
+        <button type="button" id="cancel"><span data-i18n="cancel"></span></button><b id="title"></b><button type="submit"><span data-i18n="done"></span></button>
       </nav>
       <div id="diagram">
         <div id="outline">
@@ -125,33 +133,33 @@
       <div id="zoomPage" hidden>
         <div class="group" id="scales"></div>
         <div class="group row">
-          <button type="button" id="minus" aria-label="缩小">−</button
-          ><button type="button" id="fit">自适应</button
-          ><button type="button" id="plus" aria-label="放大">＋</button>
+          <button type="button" id="minus" data-label="minus">−</button
+          ><button type="button" id="fit"><span data-i18n="fit"></span></button
+          ><button type="button" id="plus" data-label="plus">＋</button>
         </div>
       </div>
       <div id="safePage" hidden>
         <div class="group">
-          <label class="row">侧栏显示安全区<input type="checkbox" id="safe" checked/></label>
+          <label class="row"><span data-i18n="showSafe"></span><input type="checkbox" id="safe" checked/></label>
         </div>
-        <p>安全区边距</p>
+        <p><span data-i18n="insets"></span></p>
         <div class="group" id="insets"></div>
         <p id="safeNote"></p>
         <div class="group">
-          <button type="button" class="row blue" id="restore">恢复当前姿态的预设</button>
+          <button type="button" class="row blue" id="restore"><span data-i18n="restore"></span></button>
         </div>
       </div>
       <div id="areasPage" hidden>
         <div class="group">
-          <label class="row">显示遮挡区域<input type="checkbox" id="areas" checked/></label>
+          <label class="row"><span data-i18n="showAreas"></span><input type="checkbox" id="areas" checked/></label>
         </div>
         <div id="blocks"></div>
         <div class="group">
-          <button type="button" class="row blue" id="camera">＋ 添加系统遮挡</button
-          ><button type="button" class="row blue" id="fold">＋ 添加折叠区</button>
+          <button type="button" class="row blue" id="camera"><span data-i18n="camera"></span></button
+          ><button type="button" class="row blue" id="fold"><span data-i18n="fold"></span></button>
         </div>
       </div>
     </form>
   </main>
-  <script src="panel.js"></script>
+  <script type="module" src="panel.js"></script>
 </html>

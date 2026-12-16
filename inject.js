@@ -20,6 +20,8 @@
   let frame, scale;
 
   function layout() {
+    document.title = config.previewTitle || 'Duo · Device preview';
+    frame.title = config.frameTitle || 'Duo page preview';
     const { width, height } = config.viewport;
     const margin = 26;
     scale =
@@ -47,7 +49,6 @@
   function mount() {
     const body = document.body;
     const stage = document.createElement('div');
-    document.title = 'Duo · 设备预览';
     body.style.cssText =
       'margin:0;display:flex;min-height:100vh;min-width:max-content;background:#e5eaf1';
     stage.style.cssText =
@@ -56,7 +57,6 @@
     frame = document.createElement('iframe');
     frame.id = frameId;
     frame.name = 'Duo WebView';
-    frame.title = 'Duo 业务页面';
     frame.style.cssText =
       'position:absolute;border:0;transform-origin:top left;background:white';
     frame.src = location.href;

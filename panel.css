@@ -295,7 +295,9 @@ footer {
   right: 15px;
   top: 62px;
   padding: 12px 16px;
-  width: 198px;
+  width: min(242px, 100% - 30px);
+  max-height: calc(100vh - 76px);
+  overflow-y: auto;
   box-shadow: 0 6px 26px #0002;
   background: #fffffff7;
   backdrop-filter: blur(20px);
@@ -303,6 +305,19 @@ footer {
 }
 #menu .row {
   min-height: 40px;
+}
+#language {
+  margin-left: auto;
+  font: inherit;
+  color: #007aff;
+  background: transparent;
+  border: 0;
+  min-width: 0;
+}
+html:lang(en) #states button {
+  font-size: 12px;
+  line-height: 1.2;
+  min-height: 30px;
 }
 #menu small {
   padding: 5px 0;
