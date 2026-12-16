@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <meta charset="utf-8" /><title>Duo 调试器</title
+  ><link rel="stylesheet" href="panel.css" />
+  <main>
+    <section id="home">
+      <header>
+        <div>
+          <h1>iPhone Duo</h1>
+          <small id="site"></small>
+        </div>
+        <button id="reload" class="round" title="刷新页面" aria-label="刷新页面" disabled>
+          <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" stroke-width="1.7">
+            <path d="M20 10a8 8 0 1 0 0 5M20 4v6h-6" />
+          </svg>
+        </button>
+        <button id="more" class="round" title="更多" aria-label="更多" aria-expanded="false">
+          <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" stroke-width="3.5">
+            <path d="M5 12h.1m6.9 0h.1m6.9 0h.1" />
+          </svg>
+        </button>
+      </header>
+      <div id="menu" hidden>
+        <small id="name"></small>
+        <button class="row" id="device">设备模拟</button>
+        <button class="row" id="api">仅模拟接口</button>
+        <small>切换模式会重新加载页面</small>
+        <button class="row" id="load">导入配置</button><button class="row" id="save">导出配置</button>
+        <button class="row" id="reset">恢复预设</button>
+        <button class="row danger" id="stop">关闭模拟</button>
+      </div>
+      <input id="file" type="file" accept=".json" hidden />
+      <div class="hero">
+        <button id="left" class="round" title="向左旋转" aria-label="向左旋转">
+          <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" stroke-width="1.7">
+            <path d="M8 3 4 7l4 4M4 7h9a7 7 0 1 1-6 11" />
+          </svg>
+        </button>
+        <div id="phone" class="phone">
+          <svg class="art" viewBox="0 0 180 125" preserveAspectRatio="xMidYMid slice">
+            <defs>
+              <linearGradient id="r" x1="0" y1="0" x2=".7" y2="1">
+                <stop stop-color="#e9f5ff" />
+                <stop offset=".4" stop-color="#92c8ff" />
+                <stop offset=".88" stop-color="#3a56a7" />
+                <stop offset="1" stop-color="#202863" />
+              </linearGradient>
+              <linearGradient id="s" x1="0" y1="0" x2=".9" y2=".3">
+                <stop stop-color="#101f4d" />
+                <stop offset=".7" stop-color="#6263bd" />
+                <stop offset="1" stop-color="#e6c6ff" />
+              </linearGradient>
+            </defs>
+            <path fill="url(#r)" d="M-9 -9H164C86 9 99 67 47 78Q12 88 -9 120Z" />
+            <path fill="url(#s)" d="M-10 134C23 51 93 112 118 37Q143 -11 190 -5V135Z" />
+            <path fill="url(#r)" d="M43 134C101 75 132 137 181 22V134Z" />
+          </svg>
+          <div class="camera"></div>
+        </div>
+        <button id="right" class="round" title="向右旋转" aria-label="向右旋转">
+          <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" stroke-width="1.7">
+            <path d="m16 3 4 4-4 4m4-4h-9a7 7 0 1 0 6 11" />
+          </svg>
+        </button>
+      </div>
+      <div class="meta"><b id="size"></b><span id="orientation"></span></div>
+      <div class="seg" id="states"></div>
+      <div class="seg" id="angles" role="group" aria-label="屏幕方向"></div>
+      <button id="toggle" class="primary" disabled>启用模拟</button>
+      <div class="group">
+        <button class="row link" data-page="screen">
+          <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" stroke-width="1.7">
+            <path d="M4 4h16q2 0 2 2v12q0 2-2 2H4q-2 0-2-2V6q0-2 2-2M9 17h6" /></svg
+          >视口设置<span class="val">尺寸与 DPR</span>
+        </button>
+        <div id="appearance">
+          <button class="row link" data-page="zoom">
+            <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" stroke-width="1.7">
+              <path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6M4 4l6 6m10 10-6-6" /></svg
+            >显示比例<span class="val" id="scaleLabel"></span>
+          </button>
+          <label class="row"
+            ><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" stroke-width="1.7">
+              <path d="M8 2h8q3 0 3 3v14q0 3-3 3H8q-3 0-3-3V5q0-3 3-3M10 5h4" /></svg
+            >设备外框<input type="checkbox" checked id="shell"
+          /></label>
+        </div>
+      </div>
+      <div class="group">
+        <button class="row link" data-page="safe">
+          <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" stroke-width="1.7">
+            <path d="M8 3H5Q3 3 3 5v3m13-5h3q2 0 2 2v3M3 16v3q0 2 2 2h3m8 0h3q2 0 2-2v-3M7 7h10v10H7Z" /></svg
+          >安全区<span class="val" id="safeValue"></span></button
+        ><button class="row link" data-page="areas">
+          <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" stroke-width="1.7">
+            <path d="M5 4h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V6q0-2 2-2M9 4v2q0 2 2 2h2q2 0 2-2V4" /></svg
+          >遮挡区域<span class="val" id="count"></span>
+        </button>
+      </div>
+      <div class="group">
+        <label class="row"
+          ><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" stroke-width="1.7">
+            <path d="M5 8a8 8 0 0 1 14-1l2 3m0-6v6h-6M19 16a8 8 0 0 1-14 1l-2-3m0 6v-6h6" /></svg
+          >自动推送<input type="checkbox" id="auto" checked
+        /></label>
+      </div>
+      <footer><span id="status" role="status"></span><button id="push" class="blue">立即推送</button></footer>
+    </section>
+    <form id="editor" hidden>
+      <nav>
+        <button type="button" id="cancel">取消</button><b id="title"></b><button type="submit">完成</button>
+      </nav>
+      <div id="diagram">
+        <div id="outline">
+          <div id="regions"></div>
+          <span id="top"></span><span id="rightInset"></span><span id="bottom"></span
+          ><span id="leftInset"></span>
+        </div>
+      </div>
+      <div id="screenPage" hidden>
+        <div class="group" id="viewport"></div>
+        <p id="metrics"></p>
+        <p id="hint"></p>
+      </div>
+      <div id="zoomPage" hidden>
+        <div class="group" id="scales"></div>
+        <div class="group row">
+          <button type="button" id="minus" aria-label="缩小">−</button
+          ><button type="button" id="fit">自适应</button
+          ><button type="button" id="plus" aria-label="放大">＋</button>
+        </div>
+      </div>
+      <div id="safePage" hidden>
+        <div class="group">
+          <label class="row">侧栏显示安全区<input type="checkbox" id="safe" checked/></label>
+        </div>
+        <p>安全区边距</p>
+        <div class="group" id="insets"></div>
+        <p id="safeNote"></p>
+        <div class="group">
+          <button type="button" class="row blue" id="restore">恢复当前姿态的预设</button>
+        </div>
+      </div>
+      <div id="areasPage" hidden>
+        <div class="group">
+          <label class="row">显示遮挡区域<input type="checkbox" id="areas" checked/></label>
+        </div>
+        <div id="blocks"></div>
+        <div class="group">
+          <button type="button" class="row blue" id="camera">＋ 添加系统遮挡</button
+          ><button type="button" class="row blue" id="fold">＋ 添加折叠区</button>
+        </div>
+      </div>
+    </form>
+  </main>
+  <script src="panel.js"></script>
+</html>
