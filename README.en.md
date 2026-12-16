@@ -1,8 +1,8 @@
-# Duo · WebView Debugger
+# Duo · Foldable Device Simulator and WebView Debugger
 
 [简体中文](README.md) | **English**
 
-Use Chrome’s side panel to preview the same page on a foldable device’s cover screen, inner screen, and half-open display.
+Duo is a Chrome extension for testing responsive mobile websites and debugging WebViews. Switch between the cover screen, inner screen, and half-open posture in Chrome’s side panel to see how navigation moves and whether the hinge obscures a button.
 
 **You can test any standard website without a Native bridge.** Start device simulation, resize or rotate the viewport, and check whether the hinge or system overlays cover any content. If the panel says “Mock Native unavailable,” you can still preview the layout.
 
@@ -13,6 +13,8 @@ Use Chrome’s side panel to preview the same page on a foldable device’s cove
 **Why move a perfectly centered button?** In this half-open preset, the orange hinge runs straight through **Learn More**. The red system overlay on the left also covers the first room tab. Checking viewport width alone can miss both issues.
 
 ## Interface language
+
+The v1.3.0 release has a Chinese-only panel. For the English interface, [download the main branch as a ZIP](https://github.com/coocssweb/iphone-duo-simulator/archive/refs/heads/main.zip), unzip it, and continue from step 2 of [Get started](#get-started).
 
 The panel follows Chrome’s language by default. Open **··· → Language (语言)** and choose **English**, **简体中文**, or **Browser default**. Duo remembers your choice. The extension name and toolbar tooltip always follow Chrome’s language.
 

@@ -1,8 +1,10 @@
-# Duo · WebView 调试器
+# Duo · 折叠屏模拟器与 WebView 调试器
 
 **简体中文** | [English](README.en.md)
 
-在 Chrome 侧栏切换折叠屏姿态，检查同一个页面在外屏、内屏和半折叠状态下的布局。
+Duo 是一款用于移动网页（H5）响应式布局测试和 WebView 调试的 Chrome 扩展。在侧栏切换折叠屏的外屏、内屏和半折叠状态，检查导航是否换位、按钮是否被铰链遮挡。
+
+Duo is a Chrome extension for testing responsive layouts on foldable devices and debugging WebViews. Preview safe area insets and hinge overlap in the side panel.
 
 **普通网站无需接入 Native。** 打开网页，启用设备模拟，就能切换视口尺寸和横竖屏，检查安全区、铰链等区域是否遮挡内容。侧栏显示「未检测到 Mock Native」是正常的，不影响布局预览。
 
@@ -13,6 +15,8 @@
 **按钮居中了，为什么还要挪？** 在这个半折叠预设里，橙色铰链正好穿过 **Learn More**。左侧的红色系统遮挡区也盖住了第一个房间标签。只看页面宽度，很容易漏掉这两处问题。
 
 ## 界面语言
+
+语言切换功能已包含在 [main 分支源码](https://github.com/coocssweb/iphone-duo-simulator/archive/refs/heads/main.zip)中。使用 v1.3.0 发布包时，侧栏仅显示中文。
 
 侧栏默认跟随 Chrome 的界面语言。打开 **··· → 语言**，可选择 **简体中文**、**English** 或 **跟随浏览器**。选择会自动保存。扩展名称和工具栏提示始终跟随 Chrome。
 
