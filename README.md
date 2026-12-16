@@ -1,150 +1,79 @@
-# Duo · WebView 调试器 (iPhone Duo Simulator)
+# Duo · WebView 调试器
 
-<p align="center">
-  <img src="./icons/icon128.png" width="96" height="96" alt="Duo WebView 调试器图标" />
-</p>
+在 Chrome 侧栏切换折叠屏姿态，检查同一个页面在外屏、内屏和半折叠状态下的布局。普通网页可以直接预览，接入 Mock Native 的 WebView 还能同步收到折叠事件。
 
-<p align="center">
-  <strong>面向折叠屏 WebView 与移动端适配的 Chrome 侧边栏调试扩展（Manifest V3）</strong><br />
-  无需构建 · 无需修改业务代码 · 支持 <code>localhost</code> 与任意外部 HTTP/HTTPS 站点调试
-</p>
+**[下载扩展](https://github.com/coocssweb/iphone-duo-simulator/releases/latest)　·　[观看 16 秒演示](https://raw.githubusercontent.com/coocssweb/iphone-duo-simulator/main/docs/duo-demo.mp4)　·　[安装与使用](#安装与使用)**
 
----
+[![AiDot 首页的半折叠横屏预览，橙色铰链穿过 Learn More 按钮，左侧红色区域与 Lounge 标签重叠](docs/screenshots/04-hinge.png)](https://raw.githubusercontent.com/coocssweb/iphone-duo-simulator/main/docs/duo-demo.mp4)
 
-## 核心功能
+**按钮居中了，为什么还要挪？** 在这个半折叠预设里，橙色铰链正好穿过 **Learn More**。左侧的红色系统遮挡区也盖住了第一个房间标签。只看页面宽度，很容易漏掉这两处问题。
 
-- **全站点跨站调试（支持外部线上 / 测试环境）**：基于 `optional_host_permissions` 按需授权，并在启用「设备模拟」时通过 `declarativeNetRequest` 为**当前调试标签页**动态移除 `X-Frame-Options` 与 `Content-Security-Policy` 响应头，突破外部站点禁止同源 `iframe` 嵌入的限制；关闭模拟或关闭标签页后自动清理规则。
-- **四种设备姿态 & 360° 方向切换**：一键切换 **折叠 / 展开 / 半折叠 / 普通手机** 及 **0° / 90° / 180° / 270°**，内置基于真机实拍校准的外屏（`466 × 678 @3x`）与内屏（`669 × 951 @3x`）视口参数。
-- **双模式运行（独立视口预览 + Native Bridge 模拟）**：
-  - **外部普通站点 / 线上回归**：无需存在 `window.native`，即可直接完成布局视口、圆角外框、状态栏、摄像头开孔、遮挡区域与 `:root` CSS 安全区变量（`--sat` / `--sar` / `--sab` / `--sal`）预览。
-  - **WebView 业务开发**：当页面检测到 `window.native.mock === true` 时，自动接管 `System.getFoldState` 与 `System.getSafeAreaInsets`，并在姿态变化时实时推送 `System.onFoldStateChange` 事件。
-- **可视化安全区 & 遮挡区域编辑器**：实时拖动/输入数值并即时预览安全区蓝框、系统遮挡红框与半折叠铰链橙框，支持 JSON 配置导入/导出与团队共享。
+## 安装与使用
 
----
+1. 使用 Chrome 116 或更高版本。从 [Releases](https://github.com/coocssweb/iphone-duo-simulator/releases/latest) 下载 `duo-webview-debugger-*.zip` 并解压。
+2. 打开 `chrome://extensions/`，开启 **开发者模式**，点 **加载已解压的扩展程序**，选择含有 `manifest.json` 的目录。
+3. 打开自己的本地或测试页面，点工具栏里的 **Duo**。确认侧栏显示的站点正确，保存未提交的内容，再点 **启用模拟** 并允许访问。设备模式会重新加载页面。
+4. 依次选择 **展开 → 90° → 半折叠**。对照下图，检查导航是否换位、按钮是否被遮挡，再打开 **安全区** 核对边距。
 
-## 效果预览
+| 折叠 · 466 × 678 | 展开 · 669 × 951 |
+| --- | --- |
+| ![折叠外屏，工具栏沿右侧排列](docs/screenshots/01-folded.png) | ![展开内屏，工具栏移到顶端，底部出现导航栏](docs/screenshots/02-portrait.png) |
+| 右侧工具栏从红色区域下方开始。 | 工具栏移到顶部，底部导航横向排列。 |
 
-### 1. 外部 HTTPS 站点跨站调试（折叠外屏 466 × 678 · 0°）
+| 展开横屏 · 951 × 669 | 半折叠横屏 · 安全区 |
+| --- | --- |
+| ![旋转后，查看设备卡片和右侧工具栏](docs/screenshots/03-landscape.png) | ![安全区编辑器显示左侧 60、右侧 20](docs/screenshots/05-insets.png) |
+| 检查最右侧卡片的操作按钮是否仍能点到。 | 蓝色表示边缘留白。中间的铰链需单独在 **遮挡区域** 里设置。 |
 
-即使目标站点返回了 `X-Frame-Options: DENY` 与严格 CSP（如 `developer.mozilla.org`），开启「设备模拟」后仍可流畅渲染外屏视口、摄像头开孔、状态栏与安全区遮挡参考层：
+演示录自 `localhost:3000` 上登录后的 AiDot 首页。房间和设备使用示例名称，页面与扩展面板分开采集后并排展示。上面的尺寸是预设视口，单位为 CSS 像素。
 
-![折叠外屏跨站调试效果](./docs/screenshots/01-folded-external-site.png)
+**结束调试**时，点 **··· → 关闭模拟**，再刷新页面。仅收起侧栏会保留模拟。要让同事复现相同布局，用 **··· → 导出配置** 分享 `duo-profiles.json`，对方通过 **导入配置** 加载。
 
-### 2. 展开横屏预览（展开内屏 951 × 669 · 90°）
+## 让页面响应安全区变化
 
-一键切换「展开」姿态并旋转 90°，实时验证大屏横屏响应式排版与右侧系统遮挡区避让（以 `github.com` 为例）：
+Duo 在页面根元素上写入 `--sat`、`--sar`、`--sab`、`--sal`，分别对应上、右、下、左。比如，让固定在右下角的按钮始终与安全区边缘相隔 16px，可以这样写：
 
-![展开横屏调试效果](./docs/screenshots/02-unfolded-landscape.png)
+```css
+.floating-action {
+  position: fixed;
+  right: calc(16px + var(--sar, env(safe-area-inset-right, 0px)));
+  bottom: calc(16px + var(--sab, env(safe-area-inset-bottom, 0px)));
+}
+```
 
-### 3. 半折叠铰链与 Native Bridge 实时联调（半折叠 669 × 951 · 0°）
+在 **安全区** 里调整右侧数值，观察按钮是否随之左移。退出模拟后，示例会回退到浏览器提供的安全区值。Duo 不改写浏览器的 `env()` 和 `screen.orientation`。
 
-在接入 `window.native.mock === true` 的页面中，自动拦截折叠状态查询与事件推送，同步注入 `--sat` / `--sar` / `--sab` / `--sal` CSS 变量，并叠加橙色折叠铰链辅助层：
+<details>
+<summary><strong>联调 WebView 的折叠事件</strong></summary>
 
-![半折叠与 Native Bridge 联调效果](./docs/screenshots/03-halfopen-native-bridge.png)
-
-### 4. 可视化安全区与遮挡区域配置
-
-在侧边栏进入「安全区」或「遮挡区域」编辑页，可直观查看各方向边距图示并自定义调整，支持一键恢复当前姿态预设或导出 JSON 配置文件：
-
-![安全区可视化编辑页](./docs/screenshots/04-safe-area-editor.png)
-
----
-
-## 快速安装
-
-### 方式一：本地加载（开发者模式）
-
-适用于 **Chrome 116 及以上版本**（或 Chromium 内核浏览器）：
-
-1. 克隆本仓库或从 [Releases](https://github.com/coocssweb/iphone-duo-simulator/releases) 下载最新压缩包并解压。
-2. 在浏览器地址栏打开 `chrome://extensions/`，开启右上角 **开发者模式**。
-3. 点击 **加载已解压的扩展程序**，选择包含 `manifest.json` 的项目根目录即可。
-
-### 方式二：Chrome Web Store
-
-- 项目已完成 Chrome Web Store 上架打包与素材准备（详见 [`store-assets/STORE_LISTING.md`](./store-assets/STORE_LISTING.md)），发布审核通过后可直接从 Chrome 应用商店一键安装。
-
----
-
-## 使用指南
-
-### 1. 启用模拟与站点授权
-
-1. 打开任意 `http://` 或 `https://` 页面（本地 `localhost`、测试环境或线上站点均可）。
-2. 点击浏览器工具栏中的 **Duo 调试器** 图标，打开右侧 Side Panel 侧边栏。
-3. 点击 **「启用模拟」**，在 Chrome 弹出的权限提示中允许当前域名授权。
-   - **仅按需授权**：权限仅对您主动点击授权的域名生效；可在 `chrome://extensions/` 随时撤销。
-   - **设备模拟模式（默认）**：自动刷新一次页面并将目标页装入同源设备 `iframe`（进入或退出前请先保存表单中未提交的内容）。
-
-### 2. 切换姿态、旋转与外观
-
-- **折叠姿态**：点击顶部分段按钮切换 `折叠` / `展开` / `半折叠` / `普通手机`。
-- **屏幕旋转**：点击设备缩略图两侧的旋转图标，或直接点击 `0°` / `90°` / `180°` / `270°`。
-- **显示比例与外框**：支持 `自适应` 或自定义缩放比例（50% ~ 300%），可随时开关「设备外框」。
-- **页面刷新**：点击侧栏右上角刷新按钮，会在保留当前路由的前提下重新加载设备内部页面。
-- **仅模拟接口模式**：若某些站点有特殊跳转或希望配合 DevTools 原生设备工具栏使用，可在右上角 `···` 菜单中切换为 **「仅模拟接口」**。
-
-### 3. 安全区、遮挡区域与配置共享
-
-- 点击 **「视口设置」「安全区」「遮挡区域」** 进入二级编辑页，修改数值即时预览；点击 **「完成」** 应用，点击 **「取消」** 或按 `Esc` 放弃。
-- 右上角 `···` 菜单支持 **导入配置 / 导出配置 / 恢复预设 / 关闭模拟**。
-- 关闭侧边栏不会停止当前页面的模拟；调试结束后请点击 **「关闭模拟」** 并刷新页面。
-
----
-
-## 内置真机参数说明
-
-| 姿态 | 方向 | 逻辑视口（CSS px） | DPR | 安全区（上 / 右 / 下 / 左） | 数据来源 |
-| --- | --- | --- | --- | --- | --- |
-| 折叠（`closed`） | `0°` / `180°` | `466 × 678`（物理 `1398 × 2034`） | `3` | `0 / 84 / 34 / 0` | 真机实拍校准 |
-| 展开（`open`） | `0°` / `180°` | `669 × 951`（下采样渲染） | `3` | `82 / 0 / 34 / 0` | 真机实拍校准 |
-| 展开（`open`） | `90°` / `270°` | `951 × 669` | `3` | `0 / 84 / 34 / 0` | 真机实拍校准 |
-| 半折叠（`halfOpen`） | `0°` ~ `270°` | `669 × 951` / `951 × 669` | `3` | 示例 + 居中折叠区 | 可按需自定义 |
-| 普通手机（`unsupported`） | `0°` ~ `270°` | `390 × 844` / `844 × 390` | `2` | 示例 | 可按需自定义 |
-
-> 提示：先点击 `···` → **「导出配置」** 获取 `duo-profiles.json`，再按业务真机测量值修改 `profiles` 数组并导入即可团队共享。
-
----
-
-## Native Bridge 联调验证
-
-在「设备模拟」模式下打开 F12 控制台，在顶部上下文下拉框中选择 **`Duo WebView`** 对应的 `iframe`，运行以下代码并在侧栏切换姿态即可验证事件推送与查询返回值：
+页面需要提供启用 `mock` 的 `window.native`，并实现 `send` 和 `trigger`。侧栏显示 **已连接 Native** 后，在 DevTools 控制台选中设备预览的 iframe，读取当前状态：
 
 ```js
-const onFold = payload => console.log('折叠状态变化', payload);
-await window.native.on('System.onFoldStateChange', onFold);
-await window.native.send({ key: 'System.getFoldState' });
+const { data } = await window.native.send({ key: 'System.getFoldState' });
+console.log(data.foldState, data.rotation, data.viewport);
+console.log(await window.native.send({ key: 'System.getSafeAreaInsets' }));
 ```
 
-移除监听：
+如果项目的桥接层提供 `on` 和 `off`，可以监听姿态变化：
 
 ```js
-await window.native.off('System.onFoldStateChange', onFold);
+const logFold = payload => console.log('折叠状态变化', payload);
+await window.native.on('System.onFoldStateChange', logFold);
+// 保持「自动推送」开启，切换姿态。测试结束后单独执行下一行。
+// await window.native.off('System.onFoldStateChange', logFold);
 ```
 
-### CSS 变量与边界说明
+已有 DevTools 设备视口时，可以在 **··· → 仅模拟接口** 下测试桥接逻辑。普通网页显示 **未检测到 Mock Native** 时，仍可使用设备模式检查布局。
 
-- 插件会自动向 `:root` 写入 `--sat`、`--sar`、`--sab`、`--sal`（单位 `px`，假定原生 `1 pt = 1 CSS px`），不改写浏览器原生 CSS `env()` 或 `screen.orientation`。
-- 辅助层使用封闭 Shadow DOM 且设置 `pointer-events: none`，不会拦截页面点击与滑动事件。
-- 仅接管 `window.native.mock === true` 的实例；外部非 Mock 页面同样可正常使用视口、外框、状态栏、遮挡层与 CSS 安全区变量模拟。
-- 若页面内存在 JS 主动跳出框架（Frame-busting）或跨域登录跳转，可临时切换至「仅模拟接口」模式配合 DevTools 调试。
+</details>
 
----
+## 站点权限与限制
 
-## 目录结构
+支持按站点授权的 HTTP 和 HTTPS 页面，包括 localhost。跨域登录跳转或主动跳出 iframe 的页面可能无法预览，建议先在原页面完成登录。
 
-```text
-iphone-duo-simulator/
-├── manifest.json          # Chrome Manifest V3 清单
-├── background.js          # Service Worker（侧边栏入口、脚本升级与标签页规则清理）
-├── inject.js              # 注入脚本（设备壳层、遮挡/状态栏绘制、Native Bridge 拦截）
-├── panel.html             # Side Panel 控制面板结构
-├── panel.css              # Side Panel 样式
-├── panel.js               # Side Panel 交互、预设管理与 DNR 会话规则控制
-├── icons/                 # 扩展多尺寸图标（16 / 32 / 48 / 128）
-├── docs/screenshots/      # README 功能截图
-└── store-assets/          # Chrome Web Store 上架素材与审核说明
-```
+> **只在可信且获准调试的站点启用设备模拟。** 为允许嵌入，扩展会在当前标签页内对具有访问权限的主框架和子框架请求临时移除 `X-Frame-Options`、`Content-Security-Policy` 和 `Content-Security-Policy-Report-Only` 响应头。这会影响整份 CSP。关闭模拟或关闭标签页会清理规则，已授予的站点权限可在扩展详情页撤销。
+
+预设用于发现布局问题。折痕位置、触控反馈和系统行为仍需在目标设备上验证。
 
 ## License
 
