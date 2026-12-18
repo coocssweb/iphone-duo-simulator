@@ -14,7 +14,7 @@ Duo is a Chrome extension for testing responsive mobile websites and debugging W
 
 ## Interface language
 
-The v1.3.0 release has a Chinese-only panel. For the English interface, [download the main branch as a ZIP](https://github.com/coocssweb/iphone-duo-simulator/archive/refs/heads/main.zip), unzip it, and continue from step 2 of [Get started](#get-started).
+The [latest release](https://github.com/coocssweb/iphone-duo-simulator/releases/latest) includes both English and Simplified Chinese.
 
 The panel follows Chrome’s language by default. Open **··· → Language (语言)** and choose **English**, **简体中文**, or **Browser default**. Duo remembers your choice. The extension name and toolbar tooltip always follow Chrome’s language.
 
@@ -81,6 +81,8 @@ If you already use a device viewport in DevTools, choose **··· → API only**
 </details>
 
 ## Site permissions and limitations
+
+If the panel shows “Current site unknown” after switching tabs, click Duo in the toolbar for temporary access to the current tab. Alternatively, click “Identify current site” to grant the optional `tabs` permission. This allows reading URLs and titles across tabs. Duo uses it to identify the active site. Confirm the site, then click “Start simulation” to grant site access separately.
 
 Duo supports HTTP and HTTPS pages, including localhost. You grant access per site. Cross-origin sign-in redirects and pages that break out of iframes can disrupt the preview. Try signing in on the original page first.
 

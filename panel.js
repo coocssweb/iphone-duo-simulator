@@ -569,6 +569,17 @@ async function execute(target, next, notify = false) {
   return response.result;
 }
 
+function showTarget() {
+  // Chrome omits the URL when the extension lacks access to this tab.
+  const needsAccess = tab?.id != null && !tab.url;
+  $('site').textContent = origin
+    ? new URL(origin).host
+    : t(needsAccess ? 'authorize' : 'unsupportedPage');
+  $('toggle').querySelector('span').textContent = t(needsAccess ? 'identifySite' : 'toggle');
+  $('toggle').disabled = !origin && !needsAccess;
+  if (needsAccess) message(t('tabAccessHint'));
+}
+
 function display(result) {
   enabled = !!result?.config;
   $('toggle').hidden = enabled;
@@ -591,8 +602,10 @@ function display(result) {
   $('metrics').textContent = result
     ? `${t('actual')} ${result.width} × ${result.height} · DPR ${result.dpr}`
     : '';
-  if (!enabled) message(t('disabled'));
-  else if (result.connected)
+  if (!enabled) {
+    message(t('disabled'));
+    showTarget();
+  } else if (result.connected)
     message(
       mode === 'device' ? t('connectedDevice') : t('connectedApi'),
       true,
@@ -630,10 +643,6 @@ async function refresh() {
   if (stamp !== revision) return;
   tab = current;
   origin = /^https?:/.test(tab?.url) ? new URL(tab.url).origin : '';
-  $('site').textContent = origin
-    ? new URL(origin).host
-    : t('authorize');
-  $('toggle').disabled = !origin;
   display(null);
   const stored = await chrome.storage.local.get('device');
   if (stamp !== revision) return;
@@ -740,6 +749,17 @@ $('reload').onclick = async () => {
 
 $('toggle').onclick = async () => {
   const target = tab;
+  if (!origin) {
+    if (target?.id == null || target.url) return;
+    try {
+      if (await chrome.permissions.request({ permissions: ['tabs'] }))
+        return refresh();
+      if (target === tab) message(t('tabAccessDenied'));
+    } catch (error) {
+      if (target === tab) message(t('tabAccessHint') + ' ' + error.message);
+    }
+    return;
+  }
   const stamp = ++revision;
   try {
     if (enabled) {
@@ -821,7 +841,7 @@ localize(language.value);
 language.onchange = () => {
   localStorage.setItem('language', language.value);
   localize(language.value);
-  if (!origin) $('site').textContent = t('authorize');
+  showTarget();
   if (!device) return;
   appearance();
   render();

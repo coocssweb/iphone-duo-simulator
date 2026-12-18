@@ -16,7 +16,7 @@ Duo is a Chrome extension for testing responsive layouts on foldable devices and
 
 ## 界面语言
 
-语言切换功能已包含在 [main 分支源码](https://github.com/coocssweb/iphone-duo-simulator/archive/refs/heads/main.zip)中。使用 v1.3.0 发布包时，侧栏仅显示中文。
+[最新发布包](https://github.com/coocssweb/iphone-duo-simulator/releases/latest)已包含简体中文和英文界面。
 
 侧栏默认跟随 Chrome 的界面语言。打开 **··· → 语言**，可选择 **简体中文**、**English** 或 **跟随浏览器**。选择会自动保存。扩展名称和工具栏提示始终跟随 Chrome。
 
@@ -84,6 +84,8 @@ await window.native.on('System.onFoldStateChange', logFold);
 ## 站点权限与限制
 
 支持按站点授权的 HTTP 和 HTTPS 页面，包括 localhost。跨域登录跳转或主动跳出 iframe 的页面可能无法预览，建议先在原页面完成登录。
+
+切换标签页后，如果侧栏显示「尚未识别当前站点」，可点击工具栏 Duo 图标临时授权当前页。也可以在侧栏点击「识别当前站点」，授予可选的 `tabs` 权限。该权限允许读取各标签页的网址和标题，Duo 用它识别当前站点。确认站点后再点「启用模拟」，单独允许访问该站点。
 
 > **只在可信且获准调试的站点启用设备模拟。** 为允许嵌入，扩展会在当前标签页内对具有访问权限的主框架和子框架请求临时移除 `X-Frame-Options`、`Content-Security-Policy` 和 `Content-Security-Policy-Report-Only` 响应头。这会影响整份 CSP。关闭模拟或关闭标签页会清理规则，已授予的站点权限可在扩展详情页撤销。
 
