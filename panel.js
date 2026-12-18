@@ -665,7 +665,7 @@ async function refresh() {
     stamp === revision &&
     result?.config &&
     !result.blocked &&
-    !result.supportsCornerMask
+    !result.landscapeStatus
   ) {
     await chrome.scripting.executeScript({
       target: { tabId: tab.id, allFrames: true },

@@ -13,7 +13,7 @@
   const preview = host && config?.mode === 'device';
   if (window[key]) {
     // 保留顶层设备容器，业务页先让旧脚本撤销蒙层和 Native 拦截。
-    if (preview || window[key]().supportsCornerMask) return;
+    if (preview || window[key]().landscapeStatus) return;
     if (config) {
       window[key](null);
       sessionStorage.setItem(key, JSON.stringify(config));
@@ -77,6 +77,33 @@
 
   let clockTimer;
 
+  // 站点皮肤可能独立于系统主题，优先取状态栏下方的实际背景。
+  function statusColor(x, y) {
+    let remaining = 1;
+    const rgb = [0, 0, 0];
+    const stack = document.elementsFromPoint(x, y);
+    // 根元素透明时，浏览器会把 body 背景铺满画布，即使 body 本身未覆盖采样点。
+    if (document.body && !stack.includes(document.body) &&
+        getComputedStyle(document.documentElement).backgroundColor === 'rgba(0, 0, 0, 0)') {
+      stack.push(document.body);
+    }
+    for (const el of stack) {
+      const color = getComputedStyle(el).backgroundColor;
+      if (!color.startsWith('rgb')) continue;
+      const channels = color.match(/[\d.]+/g).map(Number);
+      const alpha = channels[3] ?? 1;
+      for (let i = 0; i < 3; i++) rgb[i] += remaining * alpha * channels[i];
+      remaining *= 1 - alpha;
+      if (!remaining) break;
+    }
+    const scheme = getComputedStyle(document.documentElement).colorScheme;
+    const dark = scheme === 'dark' ||
+      (scheme.includes('dark') && matchMedia('(prefers-color-scheme: dark)').matches);
+    const [r, g, b] = rgb.map(channel => (channel + (dark ? 0 : remaining * 255)) / 255);
+    return 0.2126 * r ** 2.2 + 0.7152 * g ** 2.2 + 0.0722 * b ** 2.2 < 0.2
+      ? '#fff' : '#101014';
+  }
+
   function drawStatus(shadow, areas) {
     const [region, camera] = areas.filter(area => area.type === 'occlusion');
     if (!region?.width || !region.height) return;
@@ -101,14 +128,14 @@
       space / (vertical ? 88 : 54),
     );
     const status = document.createElement('div');
+    const centerY = start + space * (vertical ? 0.44 : 0.55);
     status.style.cssText =
-      `position:absolute;left:${center}px;top:${start +
-        space * (vertical ? 0.44 : 0.55)}px;` +
+      `position:absolute;left:${center}px;top:${centerY}px;` +
       `display:flex;flex-direction:${
         vertical ? 'column' : 'row'
       };align-items:center;gap:10px;` +
       `transform:translate(-50%,-50%) scale(${scale});width:max-content;direction:ltr;` +
-      'color:#101014;font:600 15px/18px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums';
+      'font:600 15px/18px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums';
     if (lens) {
       const hole = document.createElement('div');
       hole.style.cssText =
@@ -118,9 +145,10 @@
     }
     const time = document.createElement('span');
     function tick() {
-      const now = new Date();
-      time.textContent = now.toTimeString().slice(0, 5);
-      clockTimer = setTimeout(tick, 60000 - (now.getTime() % 60000));
+      const label = new Date().toTimeString().slice(0, 5);
+      if (time.textContent !== label) time.textContent = label;
+      status.style.color = statusColor(center, centerY);
+      clockTimer = setTimeout(tick, 500);
     }
     tick();
     // 实拍中电量弧围绕 Wi-Fi，底部四点表示信号。
@@ -134,12 +162,25 @@
         <path d="M12 17 Q20 10.5 28 17 M15 20.5 Q20 16.5 25 20.5" stroke-width="2.3"/>
       </g>
       <path fill="currentColor" d="M17.4 23.6 Q20 21.2 22.6 23.6 L20 26.3Z"/>
-      <g fill="currentColor" opacity=".36">
+      <g fill="currentColor" opacity=".85">
         <circle cx="10.5" cy="35" r="1.8"/><circle cx="16.7" cy="37.6" r="1.8"/>
         <circle cx="23.3" cy="37.6" r="1.8"/><circle cx="29.5" cy="35" r="1.8"/>
       </g>`;
     status.append(time, icon);
     shadow.append(status);
+  }
+
+  function visualAreas() {
+    const { blockedAreas, foldState, safeAreaInsets } = config.data;
+    const { width, height } = config.viewport;
+    if (blockedAreas.length || foldState !== 'open' || width <= height)
+      return blockedAreas;
+    // 展开横屏允许清空业务遮挡数据，状态栏仍按右侧安全区定位。
+    const right = Math.min(width, safeAreaInsets.right || 84);
+    return [{
+      type: 'occlusion', x: width - right, y: 0,
+      width: right, height: Math.min(height, 124),
+    }];
   }
 
   function draw() {
@@ -174,11 +215,12 @@
       style.setProperty(name, size);
     }
     if (config.areas) {
+      const areas = visualAreas();
       // 只跳过右上角及其内部摄像头的红色底色，保留状态栏和原始遮挡数据。
-      const corner = config.hideCornerMask && config.data.blockedAreas.find(
+      const corner = config.hideCornerMask && areas.find(
         a => a.type === 'occlusion' && a.y === 0 && a.x + a.width >= config.viewport.width,
       );
-      for (const area of config.data.blockedAreas) {
+      for (const area of areas) {
         const { x, y, width, height, type } = area;
         if (
           corner && type === 'occlusion' && x >= corner.x &&
@@ -189,7 +231,7 @@
           type === 'fold' ? '#ff990088' : '#f03e3e99',
         );
       }
-      drawStatus(shadow, config.data.blockedAreas);
+      drawStatus(shadow, areas);
     }
     rect(
       'bottom:8px;left:50%;transform:translateX(-50%);width:134px;height:5px;border-radius:3px;box-shadow:0 0 1px #fff',
@@ -292,6 +334,7 @@
       config,
       hasStatusBar: true,
       supportsCornerMask: true,
+      landscapeStatus: true,
       connected: !!bridge,
       ready: document.readyState === 'complete',
       width: innerWidth,
