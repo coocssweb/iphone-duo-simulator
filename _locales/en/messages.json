@@ -9,6 +9,7 @@
   "save": { "message": "Export profiles" },
   "reset": { "message": "Restore presets" },
   "stop": { "message": "Stop simulation" },
+  "closeHint": { "message": "Save your work first. Closing the panel stops all simulations in this window and reloads device previews." },
   "rotateLeft": { "message": "Rotate left" },
   "rotateRight": { "message": "Rotate right" },
   "orientation": { "message": "Orientation" },

@@ -530,7 +530,6 @@ $('auto').onchange = () => {
   $('push').hidden = $('auto').checked;
 };
 $('push').onclick = () => change(true);
-$('stop').onclick = () => $('toggle').click();
 function choose(next) {
   profile = next;
   render();
@@ -575,15 +574,18 @@ function showTarget() {
   $('site').textContent = origin
     ? new URL(origin).host
     : t(needsAccess ? 'authorize' : 'unsupportedPage');
-  $('toggle').querySelector('span').textContent = t(needsAccess ? 'identifySite' : 'toggle');
+  $('toggle').querySelector('span').textContent = t(
+    enabled ? 'stop' : needsAccess ? 'identifySite' : 'toggle',
+  );
   $('toggle').disabled = !origin && !needsAccess;
   if (needsAccess) message(t('tabAccessHint'));
 }
 
 function display(result) {
   enabled = !!result?.config;
-  $('toggle').hidden = enabled;
-  $('stop').hidden = !enabled;
+  $('toggle').classList.toggle('stopping', enabled);
+  $('closeHint').hidden = !enabled;
+  showTarget();
   $('push').hidden = $('auto').checked;
   $('push').disabled = !enabled;
   $('reload').disabled = !enabled || !!result?.loading;
@@ -603,8 +605,7 @@ function display(result) {
     ? `${t('actual')} ${result.width} × ${result.height} · DPR ${result.dpr}`
     : '';
   if (!enabled) {
-    message(t('disabled'));
-    showTarget();
+    if (origin || tab?.url) message(t('disabled'));
   } else if (result.connected)
     message(
       mode === 'device' ? t('connectedDevice') : t('connectedApi'),
@@ -672,6 +673,10 @@ async function refresh() {
     result = await execute(tab).catch(() => null);
   }
   // 顶层预览容器先于业务页面加载完成；仅在 iframe 尚未就绪或页面仍在加载时短暂等待。
+  if (result?.config) {
+    await chrome.storage.session.set({ ['simulation:' + tab.id]: true });
+    if (stamp !== revision) return;
+  }
   if (result?.config?.mode === 'device') {
     await syncFrameRule(tab.id, true);
   }
@@ -765,6 +770,7 @@ $('toggle').onclick = async () => {
     if (enabled) {
       await syncFrameRule(target.id, false);
       const result = await execute(target, null);
+      await chrome.storage.session.remove('simulation:' + target.id);
       if (stamp === revision) {
         display(result);
         message(t('stopped'));
@@ -794,6 +800,8 @@ $('toggle').onclick = async () => {
         },
       ]);
     }
+    if (stamp !== revision) return;
+    await chrome.storage.session.set({ ['simulation:' + target.id]: true });
     if (stamp !== revision) return;
     await syncFrameRule(target.id, mode === 'device');
     await chrome.scripting.executeScript({
@@ -853,6 +861,13 @@ language.onchange = () => {
     if (stamp === revision) message(t('updateError'));
   });
 };
+
+// 旧版 Chrome 没有 sidePanel.onClosed，隐藏标签页或切换焦点不触发 pagehide。
+if (!chrome.sidePanel.onClosed) {
+  window.addEventListener('pagehide', () => {
+    if (tab) chrome.runtime.sendMessage({ type: 'panelClosed', windowId: tab.windowId });
+  });
+}
 
 chrome.runtime.onMessage.addListener(msg => {
   if (msg === 'refresh') refresh();

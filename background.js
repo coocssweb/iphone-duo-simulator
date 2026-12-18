@@ -15,8 +15,43 @@ chrome.action.onClicked.addListener(tab => {
   });
 });
 
-// 标签页关闭时清理该标签页的设备模拟响应头规则。
+// 侧栏销毁后由后台完成清理。按关闭时的窗口查询，兼容拖到其他窗口的标签页。
+async function stopWindow({ windowId }) {
+  if (!Number.isInteger(windowId)) return;
+  const tabs = await chrome.tabs.query({ windowId });
+  const keys = tabs.map(tab => 'simulation:' + tab.id);
+  const sessions = await chrome.storage.session.get(keys);
+  const ids = tabs.filter(tab => sessions['simulation:' + tab.id]).map(tab => tab.id);
+  if (!ids.length) return;
+  // 先恢复响应头，再让设备模式重新加载页面。
+  await chrome.declarativeNetRequest.updateSessionRules({ removeRuleIds: ids });
+  await Promise.all(ids.map(async tabId => {
+    try {
+      await chrome.scripting.executeScript({
+        target: { tabId },
+        world: 'MAIN',
+        func: () => { window.__duoWebViewSimulatorV1?.(null); },
+      });
+      await chrome.storage.session.remove('simulation:' + tabId);
+    } catch (error) {
+      // 标签页可能已关闭或导航到未授权页面，不影响其他标签页。
+      console.warn('Duo: could not stop simulation', tabId, error);
+    }
+  }));
+}
+
+if (chrome.sidePanel.onClosed) {
+  chrome.sidePanel.onClosed.addListener(stopWindow);
+} else {
+  chrome.runtime.onMessage.addListener((msg, sender, respond) => {
+    if (msg?.type !== 'panelClosed') return;
+    stopWindow(msg).then(() => respond(true), () => respond(false));
+    return true;
+  });
+}
+
 chrome.tabs.onRemoved.addListener(tabId => {
+  chrome.storage.session.remove('simulation:' + tabId);
   chrome.declarativeNetRequest
     ?.updateSessionRules({ removeRuleIds: [tabId] })
     .catch(() => {});

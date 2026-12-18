@@ -335,6 +335,15 @@ html:lang(en) #states button {
   height: 43px;
   font-weight: 600;
 }
+.primary.stopping {
+  background: #bd302a;
+}
+#closeHint {
+  display: block;
+  margin-top: 8px;
+  line-height: 1.5;
+  white-space: normal;
+}
 nav {
   height: 40px;
   justify-content: space-between;

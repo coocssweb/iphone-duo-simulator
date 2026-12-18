@@ -9,6 +9,7 @@
   "save": { "message": "导出配置" },
   "reset": { "message": "恢复预设" },
   "stop": { "message": "关闭模拟" },
+  "closeHint": { "message": "关闭侧栏会停止本窗口所有模拟，设备模式页面会重新加载。请先保存。" },
   "rotateLeft": { "message": "向左旋转" },
   "rotateRight": { "message": "向右旋转" },
   "orientation": { "message": "屏幕方向" },

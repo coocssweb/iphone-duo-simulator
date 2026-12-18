@@ -37,7 +37,7 @@ The panel follows Chrome’s language by default. Open **··· → Language (�
 
 The demo shows the AiDot home page after sign-in on `localhost:3000`. The 3D folding effect was added in post-production to highlight the hinge position. The preset viewport dimensions above are in CSS pixels.
 
-**To finish debugging**, choose **··· → Stop simulation** and reload the page. Closing the side panel leaves simulation running. To share a layout with a teammate, choose **··· → Export profiles** and send them `duo-profiles.json`. They can load it with **Import profiles**.
+**Save your work before stopping.** Click **Stop simulation** in the main panel to stop the current tab. Closing the side panel with **×** stops all simulated tabs in that window. Exiting device mode reloads the page. To share a layout with a teammate, choose **··· → Export profiles** and send them `duo-profiles.json`. They can load it with **Import profiles**.
 
 ## Respond to safe area changes
 
