@@ -20,6 +20,7 @@
   "shell": { "message": "Device frame" },
   "safe": { "message": "Safe area" },
   "areas": { "message": "Obstructions" },
+  "showCornerMask": { "message": "Top-right red overlay" },
   "auto": { "message": "Send events automatically" },
   "push": { "message": "Send now" },
   "cancel": { "message": "Cancel" },

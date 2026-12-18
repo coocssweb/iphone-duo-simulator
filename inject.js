@@ -13,9 +13,11 @@
   const preview = host && config?.mode === 'device';
   if (window[key]) {
     // 保留顶层设备容器，业务页先让旧脚本撤销蒙层和 Native 拦截。
-    if (preview || !config || window[key]().hasStatusBar) return;
-    window[key](null);
-    sessionStorage.setItem(key, JSON.stringify(config));
+    if (preview || window[key]().supportsCornerMask) return;
+    if (config) {
+      window[key](null);
+      sessionStorage.setItem(key, JSON.stringify(config));
+    }
   }
   let frame, scale;
 
@@ -172,8 +174,16 @@
       style.setProperty(name, size);
     }
     if (config.areas) {
+      // 只跳过右上角及其内部摄像头的红色底色，保留状态栏和原始遮挡数据。
+      const corner = config.hideCornerMask && config.data.blockedAreas.find(
+        a => a.type === 'occlusion' && a.y === 0 && a.x + a.width >= config.viewport.width,
+      );
       for (const area of config.data.blockedAreas) {
         const { x, y, width, height, type } = area;
+        if (
+          corner && type === 'occlusion' && x >= corner.x &&
+          x + width <= corner.x + corner.width && y + height <= corner.height
+        ) continue;
         rect(
           `left:${x}px;top:${y}px;width:${width}px;height:${height}px`,
           type === 'fold' ? '#ff990088' : '#f03e3e99',
@@ -281,6 +291,7 @@
     return {
       config,
       hasStatusBar: true,
+      supportsCornerMask: true,
       connected: !!bridge,
       ready: document.readyState === 'complete',
       width: innerWidth,

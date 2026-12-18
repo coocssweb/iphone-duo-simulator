@@ -20,6 +20,7 @@
   "shell": { "message": "设备外框" },
   "safe": { "message": "安全区" },
   "areas": { "message": "遮挡区域" },
+  "showCornerMask": { "message": "右上角红色遮罩" },
   "auto": { "message": "自动推送" },
   "push": { "message": "立即推送" },
   "cancel": { "message": "取消" },

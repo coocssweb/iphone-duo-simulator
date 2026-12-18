@@ -73,6 +73,7 @@ for (const id of ['device', 'api']) {
   };
 }
 $('shell').onchange = () => change(false, true);
+$('showCornerMask').onchange = () => change(false, true);
 const states = ['closed', 'open', 'halfOpen', 'unsupported'];
 const angles = [0, 90, 180, 270];
 const sides = { top: 'shortTop', right: 'shortRight', bottom: 'shortBottom', left: 'shortLeft' };
@@ -548,6 +549,7 @@ function config() {
     shell: $('shell').checked,
     safe: $('safe').checked,
     areas: $('areas').checked,
+    hideCornerMask: !$('showCornerMask').checked,
   };
 }
 
@@ -650,6 +652,7 @@ async function refresh() {
   device = presets(stored.device);
   profile = device.profiles[0];
   $('safe').checked = $('areas').checked = true;
+  $('showCornerMask').checked = true;
   mode = 'device';
   zoom = 0;
   $('shell').checked = true;
@@ -662,7 +665,7 @@ async function refresh() {
     stamp === revision &&
     result?.config &&
     !result.blocked &&
-    !result.hasStatusBar
+    !result.supportsCornerMask
   ) {
     await chrome.scripting.executeScript({
       target: { tabId: tab.id, allFrames: true },
@@ -705,6 +708,7 @@ async function refresh() {
     const snapshot = { ...data, viewport: result.config.viewport };
     $('safe').checked = safe;
     $('areas').checked = areas;
+    $('showCornerMask').checked = !result.config.hideCornerMask;
     if (match && device.name === 'Duo 内置参数' && upgrade(snapshot)) {
       profile = match;
       result = await execute(tab, config(), $('auto').checked);

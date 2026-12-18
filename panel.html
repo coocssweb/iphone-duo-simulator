@@ -74,6 +74,13 @@
       <div class="seg" id="states"></div>
       <div class="seg" id="angles" role="group" data-label="orientation"></div>
       <button id="toggle" class="primary" disabled><span data-i18n="toggle"></span></button>
+      <label class="row group" for="showCornerMask">
+          <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" stroke-width="1.7">
+            <rect x="3" y="3" width="18" height="18" rx="4"/>
+            <path d="M13 3h4a4 4 0 0 1 4 4v5h-8Z" fill="#f03e3e" fill-opacity=".6" stroke="none"/>
+          </svg>
+          <span data-i18n="showCornerMask"></span><input type="checkbox" id="showCornerMask" checked />
+      </label>
       <small id="closeHint" data-i18n="closeHint" hidden></small>
       <div class="group">
         <button class="row link" data-page="screen">
