@@ -16,7 +16,7 @@ Duo is a Chrome extension for testing responsive mobile websites and debugging W
 
 The [latest release](https://github.com/coocssweb/iphone-duo-simulator/releases/latest) includes both English and Simplified Chinese.
 
-The panel follows Chrome’s language by default. Open **··· → Language (语言)** and choose **English**, **简体中文**, or **Browser default**. Duo remembers your choice. The extension name and toolbar tooltip always follow Chrome’s language.
+The panel follows Chrome’s language by default. Click the globe at the top of the home screen and choose **English**, **简体中文**, or **Browser default** from the sheet at the bottom. Duo remembers your choice. The extension name and toolbar tooltip always follow Chrome’s language.
 
 ## Get started
 

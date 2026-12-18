@@ -26,7 +26,7 @@ function menu(open) {
 
 $('more').onclick = () => menu($('menu').hidden);
 document.addEventListener('click', event => {
-  if (!event.target.closest('#more, #languageRow')) menu(false);
+  if (!event.target.closest('#more')) menu(false);
 });
 document.addEventListener('keydown', event => {
   if (event.key !== 'Escape') return;
@@ -846,13 +846,28 @@ $('file').onchange = async e => {
   }
   e.target.value = '';
 };
-const language = $('language');
-language.value = localStorage.getItem('language') || 'auto';
-if (!language.value) language.value = 'auto';
-localize(language.value);
-language.onchange = () => {
-  localStorage.setItem('language', language.value);
-  localize(language.value);
+const languageSheet = $('languageSheet');
+const languages = [...languageSheet.querySelectorAll('button[value]')];
+function applyLanguage(value) {
+  const selected = languages.find(button => button.value === value) || languages[0];
+  localize(selected.value);
+  for (const button of languages)
+    button.setAttribute('aria-pressed', button === selected);
+}
+applyLanguage(localStorage.getItem('language'));
+$('language').onclick = () => {
+  languageSheet.showModal();
+  languageSheet.querySelector('[aria-pressed="true"]').focus();
+};
+$('cancelLanguage').onclick = () => languageSheet.close();
+languageSheet.onclick = event => {
+  if (event.target === languageSheet) return languageSheet.close();
+  const button = event.target.closest('button[value]');
+  if (!button) return;
+  languageSheet.close();
+  if (button.getAttribute('aria-pressed') === 'true') return;
+  localStorage.setItem('language', button.value);
+  applyLanguage(button.value);
   showTarget();
   if (!device) return;
   appearance();

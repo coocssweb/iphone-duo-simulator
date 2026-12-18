@@ -18,7 +18,7 @@ Duo is a Chrome extension for testing responsive layouts on foldable devices and
 
 [最新发布包](https://github.com/coocssweb/iphone-duo-simulator/releases/latest)已包含简体中文和英文界面。
 
-侧栏默认跟随 Chrome 的界面语言。打开 **··· → 语言**，可选择 **简体中文**、**English** 或 **跟随浏览器**。选择会自动保存。扩展名称和工具栏提示始终跟随 Chrome。
+侧栏默认跟随 Chrome 的界面语言。点首页顶部的地球图标，在底部弹出的列表中选择 **简体中文**、**English** 或 **跟随浏览器**。选择会自动保存。扩展名称和工具栏提示始终跟随 Chrome。
 
 ## 安装与使用
 

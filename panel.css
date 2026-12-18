@@ -306,13 +306,41 @@ footer {
 #menu .row {
   min-height: 40px;
 }
-#language {
-  margin-left: auto;
-  font: inherit;
-  color: #007aff;
-  background: transparent;
+#languageSheet {
+  margin: auto auto 0;
+  width: min(100%, 540px);
+  max-width: 100%;
+  max-height: 95dvh;
+  padding: 0;
   border: 0;
-  min-width: 0;
+  border-radius: 20px 20px 0 0;
+  color: inherit;
+  overscroll-behavior: contain;
+}
+#languageSheet::backdrop {
+  background: #10182852;
+}
+#languageSheet > div {
+  padding: 18px 20px 10px;
+}
+#languageTitle {
+  margin: 0 0 8px;
+  text-align: center;
+  font-size: 16px;
+}
+#cancelLanguage {
+  width: 100%;
+  min-height: 46px;
+  border-top: 1px solid #ededf1;
+  font-weight: 600;
+}
+@media (prefers-reduced-motion: no-preference) {
+  #languageSheet[open] {
+    animation: slideUp 180ms ease-out;
+  }
+}
+@keyframes slideUp {
+  from { transform: translateY(100%); }
 }
 html:lang(en) #states button {
   font-size: 12px;
